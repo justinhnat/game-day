@@ -9,7 +9,7 @@ export default function favoritesPage() {
     title: 'Favorites',
     html: `<div class="page-head"><h1>Favorites</h1><small>Saved in this browser only.</small></div>
       <section class="block"><header><h2>Teams</h2><a href="#/search">Add a team</a></header>
-        ${teams.length ? `<div class="grid tiles">${teams.map((t) => `<div class="card tile">${img(t.logo, 'logo mid')}<div><a href="#/team/${t.league}/${esc(t.id)}"><strong>${esc(t.name)}</strong></a><small>${esc(LEAGUES[t.league].label)}</small></div>${favButton(t)}</div>`).join('')}</div>` : empty('You are not following any teams.')}</section>
+        ${teams.length ? `<div class="grid tiles">${teams.map((t) => `<div class="card tile glow">${img(t.logo, 'logo mid')}<div><a href="#/team/${t.league}/${esc(t.id)}"><strong>${esc(t.name)}</strong></a><small>${esc(LEAGUES[t.league].label)}</small></div>${favButton(t)}</div>`).join('')}</div>` : empty('You are not following any teams.')}</section>
       <section class="block"><header><h2>Leagues on your home page</h2></header><div class="chips wrap">${Object.entries(LEAGUES).map(([k, l]) => {
       const on = prefs.leagues().includes(k);
       return `<button class="chip ${on ? 'on' : ''}" data-act="league" data-k="${k}" aria-pressed="${on}">${esc(l.label)}</button>`;

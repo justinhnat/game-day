@@ -35,7 +35,7 @@ export function scoreCard(g, big = false) {
   const row = (t) => `<div class="side ${g.state === 'post' && !t.winner ? 'dim' : ''}">${img(t.logo)}
     <span class="name">${t.rank ? `<small>#${t.rank}</small> ` : ''}${esc(t.name)}${t.record ? ` <small>${esc(t.record)}</small>` : ''}</span>
     <b>${g.state === 'pre' ? '' : esc(t.score === '' ? '–' : t.score)}</b></div>`;
-  return `<a class="card game ${big ? 'hero' : ''}" href="#/game/${g.league}/${esc(g.id)}" style="--a:${g.away.color};--h:${g.home.color}">
+  return `<a class="card game ${big ? 'hero' : ''} ${prefs.isTeam(g.league, g.home.id) || prefs.isTeam(g.league, g.away.id) ? 'glow' : ''}" href="#/game/${g.league}/${esc(g.id)}" style="--a:${g.away.color};--h:${g.home.color}">
     <div class="meta"><span class="${g.state === 'in' ? 'live' : ''}">${g.state === 'in' ? '<i class="dot"></i>LIVE · ' : ''}${esc(statusText(g))}</span><span>${esc(LEAGUES[g.league].label)}${g.tv ? ` · ${esc(g.tv)}` : ''}</span></div>
     ${row(g.away)}${row(g.home)}</a>`;
 }

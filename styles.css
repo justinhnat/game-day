@@ -105,7 +105,18 @@ footer{border-top:1px solid var(--line);max-width:1240px;margin:auto;padding:20p
   .chat{height:calc(100dvh - 190px - env(safe-area-inset-bottom))}
 }
 @media(max-width:480px){.pic{width:92px}.plays li{grid-template-columns:1fr auto}.plays li small{grid-column:1/-1}}
-@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* Penn State's navy mark needs an edge on the dark theme */
 :root:not([data-theme="light"]) img[src$="/ncaa/500/213.png"]{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff)}
+
+/* Flowing rim around your teams and the games they're in */
+@property --spin{syntax:"<angle>";inherits:false;initial-value:0deg}
+.card.glow{position:relative;border-color:transparent;box-shadow:0 0 14px #2f81ff66,0 0 30px #2f81ff2e}
+.card.glow::after{content:"";position:absolute;inset:0;padding:2px;border-radius:inherit;pointer-events:none;
+background:conic-gradient(from var(--spin),#2f81ff33,#2f81ff,#35e0ff,#fff,#8b5cf6,#2f81ff33 75%,#2f81ff33);
+-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+animation:flow 3s linear infinite}
+@keyframes flow{to{--spin:360deg}}
+.tile.glow[style]{border-left-width:1px;border-left-color:transparent}
+@media(prefers-reduced-motion:reduce){.card.glow::after{animation:none!important}}

@@ -1,5 +1,5 @@
 // App shell works offline; scores are always fetched live (never cached).
-const CACHE = 'gameday-v14';
+const CACHE = 'gameday-v15';
 const PAGES = ['home', 'league', 'game', 'team', 'upcoming', 'highlights', 'news', 'search', 'favorites', 'talk'].map((p) => `js/pages/${p}.js`);
 const SHELL = ['./', 'index.html', 'styles.css', 'js/app.js', 'js/espn.js', 'js/store.js', 'js/ui.js', 'js/data.js', 'js/talk.js', 'js/clips.js', 'js/assistant.js', ...PAGES, 'privacy.html', 'contact.html', 'manifest.webmanifest', 'icon.svg'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL))); self.skipWaiting(); });

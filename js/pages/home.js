@@ -19,7 +19,7 @@ function teamTile(t) {
   const home = g && g.home.id === t.teamId;
   const them = g && (home ? g.away : g.home);
   const line = !g ? 'No games listed' : `${home ? 'vs' : '@'} ${them.name} · ${g.state === 'post' ? `${g.detail} ${(home ? g.home : g.away).score}-${them.score}` : statusText(g)}`;
-  return `<a class="card tile ${p.live ? 'is-live' : ''}" style="--team:${t.color}" href="#/team/${t.fav.league}/${esc(t.teamId)}">
+  return `<a class="card tile glow ${p.live ? 'is-live' : ''}" style="--team:${t.color}" href="#/team/${t.fav.league}/${esc(t.teamId)}">
     ${img(t.logo, 'logo mid')}<div><strong>${esc(t.short)}</strong> <small>${esc(t.record)}</small><span class="${p.live ? 'live' : ''}">${esc(line)}</span></div></a>`;
 }
 
