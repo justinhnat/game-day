@@ -10,6 +10,12 @@ const TEAMS = {
   mls: 'Philadelphia Union',
 };
 
+// A title has to name the team, or the clip is dropped.
+const MATCH = {
+  nfl: /eagles/i, mlb: /phillies/i, nba: /76ers|sixers/i, nhl: /flyers/i,
+  cfb: /penn state/i, cbb: /penn state/i, mls: /philadelphia union/i,
+};
+
 module.exports = async (req, res) => {
   const params = new URL(req.url, 'http://localhost').searchParams;
   const team = params.get('team');
@@ -19,7 +25,7 @@ module.exports = async (req, res) => {
   if (!key) return res.status(503).json({ videos: [] });
 
   const query = new URLSearchParams({
-    part: 'snippet', type: 'video', maxResults: '3', safeSearch: 'strict',
+    part: 'snippet', type: 'video', maxResults: '15', safeSearch: 'strict',
     videoEmbeddable: 'true', videoSyndicated: 'true', // only clips that can play inside the app
     q: `${TEAMS[team]} highlights`,
     publishedAfter: new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10) + 'T00:00:00Z',
@@ -30,7 +36,7 @@ module.exports = async (req, res) => {
     const { items = [] } = await r.json();
     res.setHeader('Cache-Control', 'public, s-maxage=21600, stale-while-revalidate=3600');
     return res.status(200).json({
-      videos: items.map((v) => ({ id: v.id.videoId, title: v.snippet.title, channel: v.snippet.channelTitle })),
+      videos: items.filter((v) => MATCH[team].test(v.snippet.title)).slice(0, 3).map((v) => ({ id: v.id.videoId, title: v.snippet.title, channel: v.snippet.channelTitle })),
     });
   } catch {
     res.setHeader('Cache-Control', 'public, s-maxage=900');

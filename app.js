@@ -92,9 +92,13 @@ const views = {
   },
   async clips() {
     const all = await Promise.all(TEAMS.map(async (t) => ({ ...t, videos: await highlights(t.league) })));
-    const player = (v) => `<figure class="clip"><iframe src="https://www.youtube-nocookie.com/embed/${v.url.slice(-11)}" title="${esc(v.title)}" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    // The NFL blocks playback on other sites, so its clips are thumbnails that open YouTube.
+    const screen = (v, league) => league === 'nfl'
+      ? `<a class="thumb" href="${safeUrl(v.url)}" target="_blank" rel="noopener" aria-label="Watch on YouTube"><img src="https://i.ytimg.com/vi/${v.url.slice(-11)}/hqdefault.jpg" alt="" loading="lazy"><span>▶</span></a>`
+      : `<iframe src="https://www.youtube-nocookie.com/embed/${v.url.slice(-11)}" title="${esc(v.title)}" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+    const player = (league) => (v) => `<figure class="clip">${screen(v, league)}
       <figcaption>${esc(v.title)}<small>${esc(v.channel)} · <a href="${safeUrl(v.url)}" target="_blank" rel="noopener">Watch on YouTube</a></small></figcaption></figure>`;
-    const sections = all.filter((t) => t.videos.length).map((t) => `<h1>${esc(t.name)}</h1><div class="grid">${t.videos.map(player).join('')}</div>`).join('');
+    const sections = all.filter((t) => t.videos.length).map((t) => `<h1>${esc(t.name)}</h1><div class="grid">${t.videos.map(player(t.league)).join('')}</div>`).join('');
     return () => sections || '<p class="muted">No highlights available right now.</p>';
   },
 };
