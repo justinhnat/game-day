@@ -173,7 +173,7 @@ function whatToKnow(game, leaders) {
     const cat = t.leaders?.find((c) => c.leaders?.[0]?.athlete && Number(c.leaders[0].displayValue) !== 0);
     const top = cat?.leaders[0];
     if (!top) continue;
-    const stat = /^[\d.]+$/.test(top.displayValue) ? `${top.displayValue} ${(cat.displayName || cat.name || '').toLowerCase()}` : `${cat.displayName || cat.name}: ${top.displayValue}`;
+    const stat = /^[\d.]+$/.test(top.displayValue) ? `${top.displayValue} ${(cat.displayName || cat.name || '').toLowerCase().replace(Number(top.displayValue) === 1 ? /s$/ : /$^/, '')}` : `${cat.displayName || cat.name}: ${top.displayValue}`;
     facts.push(`${t.team?.abbreviation || t.team?.displayName}: ${top.athlete.displayName}, ${stat}.`);
   }
   return facts;
