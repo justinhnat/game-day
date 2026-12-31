@@ -13,6 +13,25 @@ const today = () => {
 // Live first, then your teams, then ranked matchups.
 const score = (g) => (g.state === 'in' ? 100 : 0) + (mine(g) ? 50 : 0) + (g.home.rank || g.away.rank ? 10 : 0) + (g.state === 'pre' ? 5 : 0);
 
+// Rough verdict from the record. Cutoffs differ because each sport's records mean different things.
+const CUTS = { nhl: [0.62, 0.55, 0.48, 0.4], mlb: [0.58, 0.53, 0.47, 0.42], mls: [0.6, 0.5, 0.4, 0.3], other: [0.7, 0.55, 0.45, 0.3] };
+const WORDS = [['Great', 'up'], ['Good', 'up'], ['Average', 'mid'], ['Struggling', 'down'], ['Bad', 'down']];
+function verdict(league, record) {
+  const [a, b, c = 0] = String(record || '').split('-').map(Number);
+  let games = a + b + c;
+  if (!(games >= 5)) return ['Too early', 'mid'];
+  // NHL: third number is overtime losses (1 point). NFL/college: ties. MLS is wins-draws-losses.
+  let pct = (a + c / 2) / games;
+  if (league === 'mls') pct = (a * 3 + b) / (games * 3);
+  const cut = (CUTS[league] || CUTS.other).findIndex((min) => pct >= min);
+  return WORDS[cut < 0 ? 4 : cut];
+}
+
+function seasonRow(t) {
+  const [word, tone] = verdict(t.fav.league, t.record);
+  return `<a class="row" href="#/team/${t.fav.league}/${esc(t.teamId)}"><span>${esc(t.fav.name || t.short)}<small class="rec">${esc(t.record || 'No record listed')}</small></span><b class="verdict ${t.record ? tone : 'mid'}">${t.record ? word : '–'}</b></a>`;
+}
+
 function teamTile(t) {
   const p = talkingPoints(t);
   const g = p.live || (p.next && p.next.date - Date.now() < 30 * 864e5 ? p.next : p.last);
@@ -40,6 +59,7 @@ export default function home() {
         ${section('Top stories', 'news', '#/news', 'news', 4)}
       </div>
       <aside class="side-col">
+        <section class="card panel"><h2>Season check</h2><div data-slot="season">${empty('Loading…')}</div></section>
         <section class="card panel"><h2>Recently viewed</h2>${recent.length ? recent.map((g) => `<a class="row" href="#/game/${esc(g.league)}/${esc(g.id)}"><span>${esc(g.label)}</span><small>${esc(LEAGUES[g.league]?.label)}</small></a>`).join('') : empty('Games you open show up here.')}</section>
         <a class="card panel promo" href="#/talk"><h2>${icon('chat')} Talk sports</h2><p>Ask about your teams and get something to say.</p></a>
         ${ad('sidebar')}
@@ -52,6 +72,10 @@ export default function home() {
       async teams() {
         if (!prefs.teams().length) return empty('Follow a team to see it here.');
         return `<div class="grid tiles">${(await favorites()).map(teamTile).join('')}</div>`;
+      },
+      async season() {
+        if (!prefs.teams().length) return empty('Follow a team to see how it’s doing.');
+        return (await favorites()).map(seasonRow).join('');
       },
       async live() {
         return gameGrid((await today()).filter((g) => g.state === 'in').slice(0, 9), 'Nothing is live right now.');

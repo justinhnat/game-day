@@ -120,3 +120,7 @@ animation:flow 3s linear infinite}
 @keyframes flow{to{--spin:360deg}}
 .tile.glow[style]{border-left-width:1px;border-left-color:transparent}
 @media(prefers-reduced-motion:reduce){.card.glow::after{animation:none!important}}
+
+.row .rec{display:block;color:var(--muted);font-size:12px}
+.verdict{font-size:12px;align-self:center;padding:2px 9px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.verdict.up{color:var(--good)}.verdict.mid{color:var(--muted)}.verdict.down{color:var(--live)}
