@@ -16,12 +16,10 @@ export default function game(lg, id) {
     html: `<a class="back" href="#/league/${lg}">← ${esc(LEAGUES[lg].label)}</a>
       <div data-slot="head"><div class="skel board"></div></div>
       <div data-slot="recap"></div>
-      <details class="more"><summary>Full stats</summary>
       ${section('Team comparison', 'compare', '', 'wide', 1)}
       ${section('Scoring summary', 'scoring', '', 'wide', 1)}
       ${section('Player stats', 'players', '', 'wide', 1)}
-      ${section('Recent form', 'recent', '', 'wide', 1)}
-      </details>`,
+      ${section('Recent form', 'recent', '', 'wide', 1)}`,
     sections: {
       async head() {
         const { game: g } = await data();

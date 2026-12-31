@@ -15,7 +15,6 @@ export default function upcoming() {
   return {
     title: 'Upcoming',
     html: `<div class="page-head"><h1>Upcoming</h1><small>Times are shown in your local time zone.</small></div>
-      <nav class="shortcuts" aria-label="League pages">${[['nfl', 'NFL'], ['nba', 'NBA'], ['mlb', 'MLB'], ['nhl', 'NHL'], ['soccer', 'Soccer'], ['cfb', 'College FB'], ['cbb', 'College BB']].map(([k, l]) => `<a href="#/league/${k}">${l} scores</a>`).join('')}</nav>
       <div class="filters">
         ${chips('league', [['all', 'All leagues'], ...Object.entries(LEAGUES).map(([k, l]) => [k, l.label])], filter.league)}
         <div class="controls">
