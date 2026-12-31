@@ -79,6 +79,7 @@ function briefing() {
   if (live.length) bits.push(`Live now: ${live.join(', ')}.`);
   if (today.length) bits.push(`Playing later today: ${today.join(', ')}.`);
   if (recent.length) bits.push(`Just played: ${recent.join(', ')}.`);
+  if (!state.teams.length && state.errors.length) return "Couldn't reach the sports data, so there's nothing to report yet.";
   return bits.join(' ') || 'Quiet day. None of your teams play today.';
 }
 
