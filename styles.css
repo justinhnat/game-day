@@ -106,3 +106,6 @@ footer{border-top:1px solid var(--line);max-width:1240px;margin:auto;padding:20p
 }
 @media(max-width:480px){.pic{width:92px}.plays li{grid-template-columns:1fr auto}.plays li small{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+
+/* Penn State's navy mark needs an edge on the dark theme */
+:root:not([data-theme="light"]) img[src$="/ncaa/500/213.png"]{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff)}
