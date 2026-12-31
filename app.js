@@ -1,5 +1,6 @@
 import { LEAGUES, teamBundle } from './espn.js';
 import { talkingPoints } from './talk.js';
+import { highlights } from './clips.js';
 
 const TEAMS = [
   { league: 'nfl', id: 'phi', name: 'Philadelphia Eagles' },
@@ -40,12 +41,16 @@ function teamCard(t) {
     <header>${img(t.logo, 'logo big')}<div><h2>${esc(t.name)}</h2><span class="pill">${p.live ? 'Live now' : p.quiet ? 'Quiet' : esc(p.mood?.tag || LEAGUES[t.fav.league].label)}</span>${t.record ? `<p class="record">${p.quiet ? 'Last listed record' : 'Record'}: <b>${esc(t.record)}</b>${t.standing && !p.quiet ? ` · ${esc(t.standing)}` : ''}</p>` : ''}</div></header>
     ${p.score ? `<p class="headline">${esc(p.score)}</p>` : ''}
     <ul>${p.lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
+    ${t.clips.length ? `<details><summary>Highlights</summary>${t.clips.map((v) => `<a href="${safeUrl(v.url)}" target="_blank" rel="noopener">${esc(v.title)}<small>${esc(v.channel)} on YouTube</small></a>`).join('')}</details>` : ''}
     ${t.news.length ? `<details><summary>In the news</summary>${t.news.map((n) => `<a href="${safeUrl(n.url)}" target="_blank" rel="noopener">${esc(n.title)}<small>${fmtDay(n.date)}</small></a>`).join('')}</details>` : ''}
   </article>`;
 }
 
 async function loadTeams() {
-  const results = await Promise.allSettled(TEAMS.map(teamBundle));
+  const results = await Promise.allSettled(TEAMS.map(async (f) => {
+    const [team, clips] = await Promise.all([teamBundle(f), highlights(f.league)]);
+    return { ...team, clips };
+  }));
   const old = new Map(state.teams.map((t) => [t.fav.league + t.fav.id, t]));
   state.errors = [];
   state.teams = results.map((r, i) => {
