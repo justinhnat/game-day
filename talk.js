@@ -29,7 +29,7 @@ export function mood(record, league) {
   const [w, x, y = 0] = p;
   const total = w + x + y;
   if (total < 5) return null;
-  const soccer = ['mls', 'epl', 'ucl', 'usmnt'].includes(league); // W-D-L
+  const soccer = league === 'mls'; // W-D-L
   const pct = soccer ? (3 * w + x) / (3 * total) : (w + y / 2) / total; // third number: tie, or NHL overtime loss (half credit)
   if (pct >= 0.6) return { tag: 'Good season', say: "They're looking really good this year." };
   if (pct >= 0.45) return { tag: 'Up and down', say: "Feels like they could go either way this year." };

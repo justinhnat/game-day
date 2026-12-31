@@ -1,29 +1,20 @@
 // Data adapter: the only file that knows ESPN's shapes. Swap sources here.
-const HOSTS = ['https://site.api.espn.com', '/espn']; // direct, then same-origin proxy (vercel.json)
+const HOST = 'https://site.api.espn.com';
 
 export const LEAGUES = {
-  nfl:   { label: 'NFL',        path: 'football/nfl' },
-  cfb:   { label: 'College FB', path: 'football/college-football', board: 'groups=80&limit=200', group: 5 },
-  nba:   { label: 'NBA',        path: 'basketball/nba' },
-  cbb:   { label: 'College BB', path: 'basketball/mens-college-basketball', board: 'groups=50&limit=400', group: 7 },
-  mlb:   { label: 'MLB',        path: 'baseball/mlb' },
-  nhl:   { label: 'NHL',        path: 'hockey/nhl' },
-  mls:   { label: 'MLS',        path: 'soccer/usa.1', soccer: true },
-  epl:   { label: 'Premier League', path: 'soccer/eng.1', soccer: true },
-  ucl:   { label: 'Champions League', path: 'soccer/uefa.champions', soccer: true },
-  usmnt: { label: 'USMNT friendlies', path: 'soccer/fifa.friendly', soccer: true },
+  nfl: { label: 'NFL',        path: 'football/nfl' },
+  cfb: { label: 'College FB', path: 'football/college-football' },
+  nba: { label: 'NBA',        path: 'basketball/nba' },
+  cbb: { label: 'College BB', path: 'basketball/mens-college-basketball' },
+  mlb: { label: 'MLB',        path: 'baseball/mlb' },
+  nhl: { label: 'NHL',        path: 'hockey/nhl' },
+  mls: { label: 'MLS',        path: 'soccer/usa.1', soccer: true },
 };
 
 async function get(path) {
-  let error;
-  for (const host of HOSTS) {
-    try {
-      const res = await fetch(host + path);
-      if (res.ok) return await res.json();
-      error = new Error(`ESPN answered ${res.status}`);
-    } catch (e) { error = e; }
-  }
-  throw error;
+  const res = await fetch(HOST + path);
+  if (!res.ok) throw new Error(`ESPN answered ${res.status}`);
+  return res.json();
 }
 const site = (lg, rest) => get(`/apis/site/v2/sports/${LEAGUES[lg].path}/${rest}`);
 
@@ -56,16 +47,6 @@ export function normalizeGame(e, lg) {
   };
 }
 const games = (json, lg) => (json.events || []).map((e) => normalizeGame(e, lg)).filter(Boolean);
-
-export async function scoreboard(lg, yyyymmdd) {
-  const q = [yyyymmdd && `dates=${yyyymmdd}`, LEAGUES[lg].board].filter(Boolean).join('&');
-  return games(await site(lg, `scoreboard?${q}`), lg);
-}
-
-export async function teamList(lg) {
-  const j = await site(lg, 'teams?limit=500');
-  return (j.sports?.[0]?.leagues?.[0]?.teams || []).map(({ team }) => ({ league: lg, id: String(team.id), name: team.displayName }));
-}
 
 export async function teamBundle(fav) {
   const { league: lg, id } = fav;
@@ -103,23 +84,4 @@ export async function teamBundle(fav) {
       .slice(0, 3)
       .map((a) => ({ title: a.headline, url: a.links?.web?.href || '', date: new Date(a.published) })),
   };
-}
-
-export async function standings(lg) {
-  const group = LEAGUES[lg].group ? `?group=${LEAGUES[lg].group}` : '';
-  const j = await get(`/apis/v2/sports/${LEAGUES[lg].path}/standings${group}`);
-  const tables = [];
-  (function walk(node) {
-    if (node.standings?.entries?.length) {
-      tables.push({
-        name: node.name,
-        rows: node.standings.entries.map((e) => {
-          const s = Object.fromEntries([...(e.stats || [])].reverse().map((x) => [x.name || x.type, x.displayValue]));
-          return { id: String(e.team.id), name: e.team.shortDisplayName || e.team.displayName, logo: e.team.logos?.[0]?.href || '', s, seed: Number(s.playoffSeed || s.rank) || 999 };
-        }).sort((a, b) => a.seed - b.seed),
-      });
-    }
-    (node.children || []).forEach(walk);
-  })(j);
-  return tables;
 }
