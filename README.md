@@ -14,7 +14,7 @@ A personal sports dashboard that answers one question: what do I need to know to
 
 ## How it works
 
-Plain HTML, CSS and JavaScript modules. No framework, build step, API keys or server code.
+Plain HTML, CSS and JavaScript modules. No framework, build step, API keys or server code. If a direct request to ESPN fails, the app retries through a Vercel rewrite.
 
 | File | Role |
 |---|---|

@@ -1,5 +1,5 @@
 // Data adapter: the only file that knows ESPN's shapes. Swap sources here.
-const HOST = 'https://site.api.espn.com';
+const HOSTS = ['https://site.api.espn.com', '/espn']; // direct, then same-origin rewrite (vercel.json)
 
 export const LEAGUES = {
   nfl: { label: 'NFL',        path: 'football/nfl' },
@@ -12,9 +12,15 @@ export const LEAGUES = {
 };
 
 async function get(path) {
-  const res = await fetch(HOST + path);
-  if (!res.ok) throw new Error(`ESPN answered ${res.status}`);
-  return res.json();
+  let error;
+  for (const host of HOSTS) {
+    try {
+      const res = await fetch(host + path);
+      if (res.ok) return await res.json();
+      error = new Error(`ESPN answered ${res.status}`);
+    } catch (e) { error = e; }
+  }
+  throw error;
 }
 const site = (lg, rest) => get(`/apis/site/v2/sports/${LEAGUES[lg].path}/${rest}`);
 
