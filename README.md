@@ -8,7 +8,7 @@ A personal sports dashboard that answers one question: what do I need to know to
 
 - **30-second catch-up:** which teams are live, playing today or just played
 - **Team cards** for the Eagles, Phillies, 76ers, Flyers, Union, and Penn State football and basketball, with latest score, record, streak, next game and recent headlines
-- **Highlights tab** that plays recent clips in the app (NFL clips open on YouTube, since the NFL blocks embedding), using the YouTube Data API
+- **Highlights tab** that plays recent clips in the app (NFL and official NBA clips open on YouTube, since embeds of them are often blocked), using the YouTube Data API
 - **Upcoming games** with start times and TV channels
 - **Auto-refresh** every 30 seconds during live games, every 5 minutes otherwise
 - **Installable** on a phone home screen, with light and dark themes

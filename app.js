@@ -92,8 +92,8 @@ const views = {
   },
   async clips() {
     const all = await Promise.all(TEAMS.map(async (t) => ({ ...t, videos: await highlights(t.league) })));
-    // The NFL blocks playback on other sites, so its clips are thumbnails that open YouTube.
-    const screen = (v, league) => league === 'nfl'
+    // NFL and NBA uploads are often blocked in embeds, so those are thumbnails that open YouTube.
+    const screen = (v, league) => league === 'nfl' || v.channel === 'NBA'
       ? `<a class="thumb" href="${safeUrl(v.url)}" target="_blank" rel="noopener" aria-label="Watch on YouTube"><img src="https://i.ytimg.com/vi/${v.url.slice(-11)}/hqdefault.jpg" alt="" loading="lazy"><span>▶</span></a>`
       : `<iframe src="https://www.youtube-nocookie.com/embed/${v.url.slice(-11)}" title="${esc(v.title)}" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
     const player = (league) => (v) => `<figure class="clip">${screen(v, league)}
