@@ -161,6 +161,24 @@ export async function teamBundle(fav) {
 }
 
 // Full game page. Anything ESPN leaves out comes back empty, never filled in.
+// Quick facts for a finished game, built only from ESPN's numbers: the result and each side's top performer.
+function whatToKnow(game, leaders) {
+  if (game.state !== 'post' || game.called) return [];
+  const [w, l] = Number(game.home.score) > Number(game.away.score) ? [game.home, game.away] : [game.away, game.home];
+  const extra = /\b\d?OT\b/.test(game.detail) ? ' in overtime' : /\bSO\b/.test(game.detail) ? ' in a shootout' : /pens?\b/i.test(game.detail) ? ' on penalties' : '';
+  const facts = [Number(w.score) === Number(l.score) && !w.winner && !l.winner
+    ? `${w.name} and ${l.name} tied ${w.score}-${l.score}.`
+    : l.winner ? `${l.name} beat ${w.name} ${l.score}-${w.score}${extra}.` : `${w.name} beat ${l.name} ${w.score}-${l.score}${extra}.`];
+  for (const t of leaders || []) {
+    const cat = t.leaders?.find((c) => c.leaders?.[0]?.athlete && Number(c.leaders[0].displayValue) !== 0);
+    const top = cat?.leaders[0];
+    if (!top) continue;
+    const stat = /^[\d.]+$/.test(top.displayValue) ? `${top.displayValue} ${(cat.displayName || cat.name || '').toLowerCase()}` : `${cat.displayName || cat.name}: ${top.displayValue}`;
+    facts.push(`${t.team?.abbreviation || t.team?.displayName}: ${top.athlete.displayName}, ${stat}.`);
+  }
+  return facts;
+}
+
 export async function gameDetail(lg, id) {
   const json = await site(lg, `summary?event=${encodeURIComponent(id)}`, 25e3);
   const head = json.header;
@@ -208,5 +226,5 @@ export async function gameDetail(lg, id) {
     source: a.source || 'ESPN',
   } : null;
 
-  return { game, comparison, scoring, players, recent, recap };
+  return { game, comparison, scoring, players, recent, recap, know: whatToKnow(game, json.leaders) };
 }

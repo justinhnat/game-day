@@ -13,6 +13,7 @@ export const dayLabel = (d) => {
 const PATHS = {
   home: 'M3 11.5 12 4l9 7.5M5.5 10v9.5h13V10', calendar: 'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5', play: 'M4 5h16v14H4zM10 9l5 3-5 3z',
   chat: 'M4 5h16v11H9l-5 4z', star: 'm12 4 2.4 5 5.6.8-4 3.9 1 5.5-5-2.7-5 2.7 1-5.5-4-3.9 5.6-.8z', search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16.5 16.5 21 21',
+  news: 'M5 4h14v16H5zM8 8h8M8 12h8M8 16h5',
   theme: 'M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z', send: 'M4 12 20 4l-5 16-3.5-6.5z', arrow: 'M5 12h14M13 6l6 6-6 6',
 };
 export const icon = (n) => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${PATHS[n]}"/></svg>`;

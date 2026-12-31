@@ -6,7 +6,7 @@ A sports hub for the teams you follow, built with plain HTML, CSS and JavaScript
 
 ## Features
 
-- Home page with featured, live and upcoming games, your teams, highlights and news
+- Simple Home page: your teams, their recent recaps, and live games when they're playing
 - League pages for NFL, NBA, MLB, NHL, soccer (MLS and Premier League) and college football and basketball
 - Game pages with line score, team comparison, scoring summary, player stats and recent form, when the data source provides them
 - Schedule grouped by date with league, team and text filters, in your local time

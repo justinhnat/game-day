@@ -16,10 +16,12 @@ export default function game(lg, id) {
     html: `<a class="back" href="#/league/${lg}">← ${esc(LEAGUES[lg].label)}</a>
       <div data-slot="head"><div class="skel board"></div></div>
       <div data-slot="recap"></div>
+      <details class="more"><summary>Full stats</summary>
       ${section('Team comparison', 'compare', '', 'wide', 1)}
       ${section('Scoring summary', 'scoring', '', 'wide', 1)}
       ${section('Player stats', 'players', '', 'wide', 1)}
-      ${section('Recent form', 'recent', '', 'wide', 1)}`,
+      ${section('Recent form', 'recent', '', 'wide', 1)}
+      </details>`,
     sections: {
       async head() {
         const { game: g } = await data();
@@ -33,10 +35,11 @@ export default function game(lg, id) {
           ${lines ? `<div class="scroll"><table><thead><tr><th></th>${Array.from({ length: lines }, (_, i) => `<th>${i + 1}</th>`).join('')}<th>T</th></tr></thead><tbody>${[g.away, g.home].map((t) => `<tr><th>${esc(t.abbr || t.name)}</th>${Array.from({ length: lines }, (_, i) => `<td>${esc(t.lines[i] ?? '')}</td>`).join('')}<td><b>${esc(t.score)}</b></td></tr>`).join('')}</tbody></table></div>` : ''}</div>`;
       },
       async recap() {
-        const { game: g, recap } = await data();
+        const { game: g, recap, know } = await data();
         if (g.state !== 'post' || g.called) return '';
-        if (!recap) return `<section class="block">${empty('ESPN has no recap for this game yet.')}</section>`;
-        return `<section class="block"><div class="card panel"><small class="muted">Recap · ${esc(recap.source)}</small><h2>${esc(recap.title)}</h2>
+        const facts = `<section class="block"><div class="card panel"><h2>What to know</h2><ul>${know.map((f) => `<li>${esc(f)}</li>`).join('')}</ul></div></section>`;
+        if (!recap) return `${facts}<section class="block">${empty('ESPN has no recap for this game yet.')}</section>`;
+        return `${facts}<section class="block"><div class="card panel"><small class="muted">Recap · ${esc(recap.source)}</small><h2>${esc(recap.title)}</h2>
           ${recap.summary ? `<p>${esc(recap.summary)}</p>` : ''}
           ${recap.url ? `<a href="${safeUrl(recap.url)}" target="_blank" rel="noopener">Read the full recap on ESPN</a>` : ''}</div></section>`;
       },
