@@ -1,4 +1,4 @@
-// Turns raw team data into things you can actually say. Rule-based, so it costs nothing.
+// Turns raw team data into a quick plain-English summary. Rule-based, so it costs nothing.
 const DAY = 864e5;
 const when = (d) => d.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
 const time = (d) => d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
@@ -31,9 +31,9 @@ export function mood(record, league) {
   if (total < 5) return null;
   const soccer = league === 'mls'; // W-D-L
   const pct = soccer ? (3 * w + x) / (3 * total) : (w + y / 2) / total; // third number: tie, or NHL overtime loss (half credit)
-  if (pct >= 0.6) return { tag: 'Good season', say: "They're looking really good this year." };
-  if (pct >= 0.45) return { tag: 'Up and down', say: "Feels like they could go either way this year." };
-  return { tag: 'Rough season', say: "Rough year, huh?" };
+  if (pct >= 0.6) return { tag: 'Good season' };
+  if (pct >= 0.45) return { tag: 'Up and down' };
+  return { tag: 'Rough season' };
 }
 
 export function talkingPoints(t, now = new Date()) {
