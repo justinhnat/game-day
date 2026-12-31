@@ -2,9 +2,9 @@
 // Reads recent uploads from a fixed list of official channels (about 1 quota unit per call,
 // versus 100 for a search) and caches the result for 6 hours.
 const official = {
-  nfl: [{ handle: 'NFL', name: /^nfl$/i, pages: 4 }, { handle: 'Eagles', name: /^(philadelphia )?eagles$/i }],
-  nba: [{ handle: 'NBA', name: /^nba$/i, pages: 4 }, { handle: 'sixers', name: /^(philadelphia )?(76ers|sixers)$/i }],
-  mlb: [{ handle: 'MLB', name: /^mlb$/i, pages: 4 }, { handle: 'Phillies', name: /^(philadelphia )?phillies$/i }],
+  nfl: [{ handle: 'NFL', name: /^nfl$/i, pages: 8 }, { handle: 'Eagles', name: /^(philadelphia )?eagles$/i }],
+  nba: [{ handle: 'NBA', name: /^nba$/i, pages: 8 }, { handle: 'sixers', name: /^(philadelphia )?(76ers|sixers)$/i }],
+  mlb: [{ handle: 'MLB', name: /^mlb$/i, pages: 8 }, { handle: 'Phillies', name: /^(philadelphia )?phillies$/i }],
   nhl: [{ id: 'UCqFMzb-4AUf6WAIbl132QKA', pages: 3 }, { handle: 'NHLFlyers', name: /^(philadelphia )?flyers$/i }],
   mls: [{ id: 'UCSZbXT5TLLW_i-5W8FZpFsg', pages: 3 }, { handle: 'PhiladelphiaUnion', name: /^philadelphia union$/i }],
   epl: [{ handle: 'premierleague', name: /^premier league$/i, pages: 2 }],
@@ -58,7 +58,7 @@ module.exports = async (req, res) => {
     .sort((a, b) => b.published.localeCompare(a.published));
   // Keep every Philadelphia / Penn State clip, then top up with the newest from the league.
   const local = /eagles|phillies|76ers|sixers|flyers|philadelphia|penn state/i;
-  const picked = [...videos.filter((v) => local.test(v.title)).slice(0, 30), ...videos.filter((v) => !local.test(v.title)).slice(0, 30)]
+  const picked = [...videos.filter((v) => local.test(`${v.title} ${v.channel}`)).slice(0, 30), ...videos.filter((v) => !local.test(`${v.title} ${v.channel}`)).slice(0, 30)]
     .sort((a, b) => b.published.localeCompare(a.published));
   res.setHeader('Cache-Control', 'public, s-maxage=21600, stale-while-revalidate=3600');
   return res.status(200).json({ videos: picked });

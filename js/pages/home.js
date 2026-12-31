@@ -63,7 +63,7 @@ export default function home() {
         const leagues = dedupe(prefs.teams().map((t) => t.league), (x) => x);
         const all = await gather((leagues.length ? leagues : ['nfl', 'nba']).map(highlights));
         const names = prefs.teams().map((t) => t.short.toLowerCase());
-        const rank = (v) => (names.some((n) => v.title.toLowerCase().includes(n)) ? 1 : 0);
+        const rank = (v) => (names.some((n) => `${v.title} ${v.channel}`.toLowerCase().includes(n)) ? 1 : 0);
         const list = all.sort((a, b) => rank(b) - rank(a) || b.date - a.date).slice(0, 3);
         return list.length ? `<div class="grid videos">${list.map((v) => videoCard(v)).join('')}</div>` : empty('No highlights available right now.');
       },

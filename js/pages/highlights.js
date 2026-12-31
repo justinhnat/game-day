@@ -22,10 +22,10 @@ export default function highlightsPage() {
         const team = teams.find((t) => `${t.league}:${t.id}` === filter.team);
         const leagues = team ? [team.league] : filter.league === 'all' ? HIGHLIGHT_LEAGUES : [filter.league];
         let list = (await gather(leagues.map(highlights))).sort((a, b) => b.date - a.date);
-        if (team) list = list.filter((v) => v.title.toLowerCase().includes(team.short.toLowerCase()));
+        if (team) list = list.filter((v) => `${v.title} ${v.channel}`.toLowerCase().includes(team.short.toLowerCase()));
         if (!list.length) return empty('No highlights available for that choice right now.');
         const names = teams.map((t) => t.short.toLowerCase());
-        const first = list.find((v) => names.some((n) => v.title.toLowerCase().includes(n))) || list[0];
+        const first = list.find((v) => names.some((n) => `${v.title} ${v.channel}`.toLowerCase().includes(n))) || list[0];
         const rest = list.filter((v) => v !== first);
         return `${videoCard(first, true)}${ad('in-content')}<div class="grid videos">${rest.slice(0, filter.shown).map((v) => videoCard(v)).join('')}</div>
           ${rest.length > filter.shown ? '<p class="center"><button class="btn" data-act="more">Show more</button></p>' : ''}`;
