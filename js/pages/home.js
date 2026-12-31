@@ -32,6 +32,10 @@ function seasonRow(t) {
   return `<a class="row" href="#/team/${t.fav.league}/${esc(t.teamId)}"><span>${esc(t.fav.name || t.short)}<small class="rec">${esc(t.record || 'No record listed')}</small></span><b class="verdict ${t.record ? tone : 'mid'}">${t.record ? word : '–'}</b></a>`;
 }
 
+const SPORTS = { nfl: 'Football', nba: 'Basketball', mlb: 'Baseball', nhl: 'Hockey', mls: 'Soccer', epl: 'Soccer', cfb: 'College football', cbb: 'College basketball' };
+// Your teams first, then by start time.
+const mineFirst = (a, b) => mine(b) - mine(a) || byStart(a, b);
+
 function teamTile(t) {
   const p = talkingPoints(t);
   const g = p.live || (p.next && p.next.date - Date.now() < 30 * 864e5 ? p.next : p.last);
@@ -39,7 +43,7 @@ function teamTile(t) {
   const them = g && (home ? g.away : g.home);
   const line = !g ? 'No games listed' : `${home ? 'vs' : '@'} ${them.name} · ${g.state === 'post' ? `${g.detail} ${(home ? g.home : g.away).score}-${them.score}` : statusText(g)}`;
   return `<a class="card tile glow ${p.live ? 'is-live' : ''}" style="--team:${t.color}" href="#/team/${t.fav.league}/${esc(t.teamId)}">
-    ${img(t.logo, 'logo mid')}<div><strong>${esc(t.short)}</strong> <small>${esc(t.record)}</small><span class="${p.live ? 'live' : ''}">${esc(line)}</span></div></a>`;
+    ${img(t.logo, 'logo mid')}<div><strong>${esc(t.short)}</strong> <em class="sport">${SPORTS[t.fav.league]}</em> <small>${esc(t.record)}</small><span class="${p.live ? 'live' : ''}">${esc(line)}</span></div></a>`;
 }
 
 export default function home() {
@@ -54,6 +58,7 @@ export default function home() {
         ${section('My teams', 'teams', '#/favorites', 'tile', 4)}
         ${section('Live now', 'live', '', 'game', 2)}
         ${section("Today's upcoming games", 'today', '#/upcoming', 'game', 3)}
+        ${section("Today's final scores", 'finals', '', 'game', 3)}
         ${ad('in-content')}
         ${section('Featured highlights', 'clips', '#/highlights', 'video', 3)}
         ${section('Top stories', 'news', '#/news', 'news', 4)}
@@ -78,10 +83,13 @@ export default function home() {
         return (await favorites()).map(seasonRow).join('');
       },
       async live() {
-        return gameGrid((await today()).filter((g) => g.state === 'in').slice(0, 9), 'Nothing is live right now.');
+        return gameGrid((await today()).filter((g) => g.state === 'in').sort(mineFirst), 'Nothing is live right now.');
       },
       async today() {
-        return gameGrid((await today()).filter((g) => g.state === 'pre' && !g.called).sort((a, b) => mine(b) - mine(a) || byStart(a, b)).slice(0, 6), 'No more games scheduled today.');
+        return gameGrid((await today()).filter((g) => g.state === 'pre' && !g.called).sort(mineFirst), 'No more games scheduled today.');
+      },
+      async finals() {
+        return gameGrid((await today()).filter((g) => g.state === 'post').sort(mineFirst), 'No finished games yet today.');
       },
       async clips() {
         const leagues = dedupe(prefs.teams().map((t) => t.league), (x) => x);

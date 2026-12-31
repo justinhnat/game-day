@@ -24,7 +24,7 @@ export default function league(key) {
       async scores() { return gameGrid((await boards(leagues)).sort(byStart), 'No games today.'); },
       async next() {
         const tomorrow = new Date().setHours(24, 0, 0, 0);
-        return gameGrid((await boards(leagues, 7)).filter((g) => upcomingOnly(g) && g.date >= tomorrow).sort(byStart).slice(0, 9), 'No games listed for the next 7 days.');
+        return gameGrid((await boards(leagues, 7)).filter((g) => upcomingOnly(g) && g.date >= tomorrow).sort(byStart), 'No games listed for the next 7 days.');
       },
       async clips() {
         const list = (await gather(leagues.map(highlights))).sort((a, b) => b.date - a.date).slice(0, 6);
@@ -33,7 +33,7 @@ export default function league(key) {
       async news() { return newsList(await headlines(leagues, 8)); },
       async teams() {
         const list = await gather(leagues.map(teamList));
-        return `<div class="grid tiles">${list.map((t) => `<div class="card tile">${img(t.logo, 'logo mid')}<div><a href="#/team/${t.league}/${esc(t.id)}"><strong>${esc(t.name)}</strong></a></div>${favButton(t)}</div>`).join('')}</div>`;
+        return `<div class="grid tiles">${list.map((t) => `<div class="card tile ${prefs.isTeam(t.league, t.id) ? 'glow' : ''}">${img(t.logo, 'logo mid')}<div><a href="#/team/${t.league}/${esc(t.id)}"><strong>${esc(t.name)}</strong></a></div>${favButton(t)}</div>`).join('')}</div>`;
       },
     },
   };

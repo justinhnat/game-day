@@ -124,3 +124,5 @@ animation:flow 3s linear infinite}
 .row .rec{display:block;color:var(--muted);font-size:12px}
 .verdict{font-size:12px;align-self:center;padding:2px 9px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
 .verdict.up{color:var(--good)}.verdict.mid{color:var(--muted)}.verdict.down{color:var(--live)}
+
+.tile .sport{font-style:normal;font-size:11px;font-weight:600;color:var(--accent-text);border:1px solid var(--line);border-radius:99px;padding:1px 7px;margin-left:4px;white-space:nowrap}

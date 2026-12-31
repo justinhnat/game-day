@@ -91,8 +91,17 @@ export const ymd = (d) => `${d.getFullYear()}${String(d.getMonth() + 1).padStart
 // days = 0 means today only.
 export async function scoreboard(lg, days = 0) {
   const from = new Date();
-  const range = days ? `${ymd(from)}-${ymd(new Date(from.getTime() + days * 864e5))}` : ymd(from);
-  return games(await site(lg, `scoreboard?dates=${range}&limit=200`, days ? 10 * MIN : 25e3), lg);
+  const on = (offset) => ymd(new Date(from.getTime() + offset * 864e5));
+  const load = async (dates) => games(await site(lg, `scoreboard?dates=${dates}&limit=200`, days ? 10 * MIN : 25e3), lg);
+  if (!days) return load(on(0));
+  try {
+    return await load(`${on(0)}-${on(days)}`);
+  } catch {
+    // ESPN sometimes rejects date ranges (seen on soccer), so ask one day at a time.
+    const results = await Promise.allSettled(Array.from({ length: days + 1 }, (_, i) => load(on(i))));
+    if (results.every((r) => r.status === 'rejected')) throw results[0].reason;
+    return results.flatMap((r) => (r.status === 'fulfilled' ? r.value : []));
+  }
 }
 
 export async function teamList(lg) {
