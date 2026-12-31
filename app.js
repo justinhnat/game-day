@@ -37,7 +37,7 @@ function gameRow(g) {
 function teamCard(t) {
   const p = talkingPoints(t);
   return `<article class="card" style="--team:${t.color}">
-    <header>${img(t.logo, 'logo big')}<div><h2>${esc(t.name)}</h2><span class="pill">${p.live ? 'Live now' : p.quiet ? 'Quiet' : esc(p.mood?.tag || LEAGUES[t.fav.league].label)}</span></div></header>
+    <header>${img(t.logo, 'logo big')}<div><h2>${esc(t.name)}</h2><span class="pill">${p.live ? 'Live now' : p.quiet ? 'Quiet' : esc(p.mood?.tag || LEAGUES[t.fav.league].label)}</span>${t.record ? `<p class="record">${p.quiet ? 'Last listed record' : 'Record'}: <b>${esc(t.record)}</b>${t.standing && !p.quiet ? ` · ${esc(t.standing)}` : ''}</p>` : ''}</div></header>
     ${p.score ? `<p class="headline">${esc(p.score)}</p>` : ''}
     <ul>${p.lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
     ${t.news.length ? `<details><summary>In the news</summary>${t.news.map((n) => `<a href="${safeUrl(n.url)}" target="_blank" rel="noopener">${esc(n.title)}<small>${fmtDay(n.date)}</small></a>`).join('')}</details>` : ''}

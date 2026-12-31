@@ -56,7 +56,6 @@ export function talkingPoints(t, now = new Date()) {
     out.score = `The ${t.short} ${verb} ${them.name} ${us.score}-${them.score} on ${when(last.date)}.`;
   }
   if (quiet) out.lines.push(`Nothing going on right now: the ${t.short} haven't played in a while.`);
-  if (t.record && !quiet) out.lines.push(`They're ${t.record}${t.standing ? `, ${t.standing}` : ''}.`);
   const s = streak(finished, id);
   if (!quiet && s.n >= 3 && s.kind !== 'T') out.lines.push(`They've ${s.kind === 'W' ? 'won' : 'lost'} ${s.n} straight.`);
   if (next) {
