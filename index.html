@@ -1,25 +1,41 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Game Day</title>
-<meta name="theme-color" content="#0b1220">
+<meta name="description" content="Scores, schedules, news and official highlights for the teams you follow.">
+<meta name="theme-color" content="#0a0f1c">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
+<link rel="preconnect" href="https://a.espncdn.com">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<a class="skip" href="#view" onclick="event.preventDefault();document.getElementById('view').focus()">Skip to content</a>
 <header class="top">
-  <strong>GAME<span>DAY</span></strong>
-  <div><button id="theme" aria-label="Toggle light or dark">◐</button></div>
+  <div class="bar">
+    <a class="brand" href="#/home">GAME<span>DAY</span></a>
+    <nav class="main-nav" aria-label="Main"><a href="#/home" data-nav="home">Home</a><a href="#/league/nfl" data-nav="league/nfl">NFL</a><a href="#/league/nba" data-nav="league/nba">NBA</a><a href="#/league/mlb" data-nav="league/mlb">MLB</a><a href="#/league/nhl" data-nav="league/nhl">NHL</a><a href="#/league/soccer" data-nav="league/soccer">Soccer</a><span class="sep"></span><a href="#/upcoming" data-nav="upcoming">Upcoming</a><a href="#/highlights" data-nav="highlights">Highlights</a><a href="#/news" data-nav="news">News</a><a href="#/talk" data-nav="talk">Talk</a><a href="#/favorites" data-nav="favorites">Favorites</a></nav>
+    <div class="actions">
+      <a class="iconbtn" href="#/search" data-nav="search" data-icon="search" aria-label="Search"></a>
+      <button class="iconbtn" id="theme" data-icon="theme" aria-label="Toggle light or dark"></button>
+    </div>
+  </div>
 </header>
-<main id="view"></main>
-<nav class="tabs">
-  <button data-tab="talk" class="on">Talk</button>
-  <button data-tab="schedule">Upcoming</button>
-  <button data-tab="clips">Highlights</button>
+<p id="stale" class="stale" role="status" hidden></p>
+<main id="view" tabindex="-1"></main>
+<footer>
+  <p>Scores and news from ESPN. Videos from official YouTube channels. Not affiliated with any league or team.</p>
+  <p><a href="privacy.html">Privacy</a> · <a href="contact.html">Contact</a> · <a href="https://github.com/justinhnat/game-day" target="_blank" rel="noopener">Source</a></p>
+</footer>
+<nav class="tabbar" aria-label="Sections">
+  <a href="#/home" data-nav="home" data-icon="home">Home</a>
+  <a href="#/upcoming" data-nav="upcoming" data-icon="calendar">Upcoming</a>
+  <a href="#/highlights" data-nav="highlights" data-icon="play">Highlights</a>
+  <a href="#/talk" data-nav="talk" data-icon="chat">Talk</a>
+  <a href="#/favorites" data-nav="favorites" data-icon="star">Favorites</a>
 </nav>
-<script type="module" src="app.js"></script>
+<script type="module" src="js/app.js"></script>
 </body>
 </html>

@@ -1,37 +1,41 @@
 # Game Day
 
-A personal sports dashboard that answers one question: what do I need to know to talk about Philly and Penn State sports today?
+A sports hub for the teams you follow, built with plain HTML, CSS and JavaScript (no framework, no build step).
 
-**Live app:** https://game-day-zeta.vercel.app
+**Live:** https://game-day-zeta.vercel.app
 
 ## Features
 
-- **30-second catch-up:** which teams are live, playing today or just played
-- **Team cards** for the Eagles, Phillies, 76ers, Flyers, Union, and Penn State football and basketball, with latest score, record, streak, next game and recent headlines
-- **Highlights tab** that plays recent clips in the app (NFL and official NBA clips open on YouTube, since embeds of them are often blocked), using the YouTube Data API
-- **Upcoming games** with start times and TV channels
-- **Auto-refresh** every 30 seconds during live games, every 5 minutes otherwise
-- **Installable** on a phone home screen, with light and dark themes
+- Home page with featured, live and upcoming games, your teams, highlights and news
+- League pages for NFL, NBA, MLB, NHL, soccer (MLS and Premier League) and college football and basketball
+- Game pages with line score, team comparison, scoring summary, player stats and recent form, when the data source provides them
+- Schedule grouped by date with league, team and text filters, in your local time
+- Highlights from official YouTube channels
+- Talk: a chat-style assistant that answers from live data (rule-based, not an AI model)
+- Favorite teams and leagues, recently viewed games and theme, saved in your browser
+- Dark and light themes, mobile layout, installable as a PWA
 
 ## How it works
 
-Plain HTML, CSS and JavaScript modules. No framework or build step. One small serverless function (`api/highlights.js`) keeps the YouTube API key private, accepts only a fixed list of teams and caches results to protect the quota. If a direct request to ESPN fails, the app retries through a Vercel rewrite.
+| Path | What it does |
+| --- | --- |
+| `js/espn.js` | Data adapter and cache. The only file that knows ESPN's response shapes |
+| `js/app.js` | Router; fills each page section independently with loading and error states |
+| `js/pages/` | One file per page |
+| `js/talk.js`, `js/assistant.js` | Turn data into plain-English answers |
+| `api/highlights.js` | Serverless function that reads official YouTube channels |
+| `vercel.json` | Same-origin fallback route to ESPN |
 
-| File | Role |
-|---|---|
-| `espn.js` | Fetches ESPN data and normalizes it into one game format across sports |
-| `talk.js` | Turns that data into plain-English summaries using simple rules |
-| `app.js` | Renders the three views and handles refreshing |
-| `sw.js` | Service worker that caches the app shell for offline loading |
+## Setup
 
-Data comes from ESPN's unofficial endpoints, which can change without notice. Keeping that code in `espn.js` means a different source can be swapped in without rewriting the interface. Team data loads independently, so one failed request doesn't blank the page.
+Deploy to Vercel. For highlights, add a `YOUTUBE_API_KEY` environment variable (YouTube Data API v3). The key stays on the server.
 
-## Run it locally
+To run the front end locally: `python3 -m http.server` and open `http://localhost:8000` (highlights need the Vercel function).
 
-```
-python3 -m http.server 8000
-```
+## Advertising
 
-Then open http://localhost:8000. Highlights need the Vercel function with a `YOUTUBE_API_KEY` environment variable, so they stay hidden locally.
+Ad placements are built in but switched off (`ADS` in `js/ui.js`). Append `?ads=preview` to the URL to see where they go. Before monetizing: confirm that your data source's terms allow commercial use (ESPN's endpoints are unofficial and undocumented), and complete the privacy and contact pages.
 
-Hosted on Vercel, which redeploys on every push to `main`.
+## Disclaimer
+
+Not affiliated with ESPN, YouTube, or any league or team.
