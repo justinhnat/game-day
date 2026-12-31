@@ -121,8 +121,9 @@ export async function teamBundle(fav) {
     soccer ? site(lg, `teams/${id}/schedule?fixture=true`, 5 * MIN) : Promise.resolve({ events: [] }),
     news(lg, id),
   ]);
-  if (info.status === 'rejected') throw info.reason;
-  const team = info.value.team;
+  // The schedule response also describes the team, so a missing profile isn't fatal.
+  const team = info.value?.team || sched.value?.team;
+  if (!team) throw info.reason;
   const all = new Map();
   const add = (list) => list.forEach((g) => all.set(g.id, g));
   for (const s of [sched, extra]) if (s.status === 'fulfilled') add(games(s.value, lg));
