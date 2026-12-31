@@ -41,16 +41,12 @@ function teamCard(t) {
     <header>${img(t.logo, 'logo big')}<div><h2>${esc(t.name)}</h2><span class="pill">${p.live ? 'Live now' : p.quiet ? 'Quiet' : esc(p.mood?.tag || LEAGUES[t.fav.league].label)}</span>${t.record ? `<p class="record">${p.quiet ? 'Last listed record' : 'Record'}: <b>${esc(t.record)}</b>${t.standing && !p.quiet ? ` · ${esc(t.standing)}` : ''}</p>` : ''}</div></header>
     ${p.score ? `<p class="headline">${esc(p.score)}</p>` : ''}
     <ul>${p.lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
-    ${t.clips.length ? `<details><summary>Highlights</summary>${t.clips.map((v) => `<a href="${safeUrl(v.url)}" target="_blank" rel="noopener">${esc(v.title)}<small>${esc(v.channel)} on YouTube</small></a>`).join('')}</details>` : ''}
     ${t.news.length ? `<details><summary>In the news</summary>${t.news.map((n) => `<a href="${safeUrl(n.url)}" target="_blank" rel="noopener">${esc(n.title)}<small>${fmtDay(n.date)}</small></a>`).join('')}</details>` : ''}
   </article>`;
 }
 
 async function loadTeams() {
-  const results = await Promise.allSettled(TEAMS.map(async (f) => {
-    const [team, clips] = await Promise.all([teamBundle(f), highlights(f.league)]);
-    return { ...team, clips };
-  }));
+  const results = await Promise.allSettled(TEAMS.map(teamBundle));
   const old = new Map(state.teams.map((t) => [t.fav.league + t.fav.id, t]));
   state.errors = [];
   state.teams = results.map((r, i) => {
@@ -94,6 +90,13 @@ const views = {
     return () => `${errorNote()}<h1>Coming up</h1>
       <div class="grid">${list.map(gameRow).join('') || '<p class="muted">No games scheduled yet.</p>'}</div>`;
   },
+  async clips() {
+    const all = await Promise.all(TEAMS.map(async (t) => ({ ...t, videos: await highlights(t.league) })));
+    const player = (v) => `<figure class="clip"><iframe src="https://www.youtube-nocookie.com/embed/${v.url.slice(-11)}" title="${esc(v.title)}" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      <figcaption>${esc(v.title)}<small>${esc(v.channel)} · <a href="${safeUrl(v.url)}" target="_blank" rel="noopener">Watch on YouTube</a></small></figcaption></figure>`;
+    const sections = all.filter((t) => t.videos.length).map((t) => `<h1>${esc(t.name)}</h1><div class="grid">${t.videos.map(player).join('')}</div>`).join('');
+    return () => sections || '<p class="muted">No highlights available right now.</p>';
+  },
 };
 const leaguePicker = () => `<nav class="chips">${Object.entries(LEAGUES).map(([k, l]) => `<button data-act="league" data-k="${k}" class="${k === state.league ? 'on' : ''}">${l.label}</button>`).join('')}</nav>`;
 
@@ -113,7 +116,7 @@ async function render({ quiet = false } = {}) {
     if (!quiet) view.innerHTML = `<p class="error">Couldn't load data (${esc(e.message)}). <button data-act="retry">Retry</button></p>`;
   }
   // Poll every 30s during live games, otherwise every 5 minutes.
-  timer = setTimeout(() => document.hidden || render({ quiet: true }), view.querySelector('.live') || state.teams.some((t) => t.games.some((g) => g.state === 'in')) ? 30000 : 300000);
+  if (state.tab !== 'clips') timer = setTimeout(() => document.hidden || render({ quiet: true }), view.querySelector('.live') || state.teams.some((t) => t.games.some((g) => g.state === 'in')) ? 30000 : 300000);
 }
 
 document.addEventListener('click', (e) => {
@@ -124,7 +127,7 @@ document.addEventListener('click', (e) => {
   if (act === 'retry') render();
   if (b.id === 'theme') setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
 });
-document.addEventListener('visibilitychange', () => !document.hidden && render({ quiet: true }));
+document.addEventListener('visibilitychange', () => !document.hidden && state.tab !== 'clips' && render({ quiet: true }));
 
 function setTheme(t) { document.documentElement.dataset.theme = t; store.set('theme', t); }
 setTheme(store.get('theme', matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'));

@@ -8,7 +8,7 @@ A personal sports dashboard that answers one question: what do I need to know to
 
 - **30-second catch-up:** which teams are live, playing today or just played
 - **Team cards** for the Eagles, Phillies, 76ers, Flyers, Union, and Penn State football and basketball, with latest score, record, streak, next game and recent headlines
-- **Highlight videos** from the YouTube Data API
+- **Highlights tab** that plays recent clips in the app, using the YouTube Data API
 - **Upcoming games** with start times and TV channels
 - **Auto-refresh** every 30 seconds during live games, every 5 minutes otherwise
 - **Installable** on a phone home screen, with light and dark themes
@@ -21,7 +21,7 @@ Plain HTML, CSS and JavaScript modules. No framework or build step. One small se
 |---|---|
 | `espn.js` | Fetches ESPN data and normalizes it into one game format across sports |
 | `talk.js` | Turns that data into plain-English summaries using simple rules |
-| `app.js` | Renders the two views and handles refreshing |
+| `app.js` | Renders the three views and handles refreshing |
 | `sw.js` | Service worker that caches the app shell for offline loading |
 
 Data comes from ESPN's unofficial endpoints, which can change without notice. Keeping that code in `espn.js` means a different source can be swapped in without rewriting the interface. Team data loads independently, so one failed request doesn't blank the page.

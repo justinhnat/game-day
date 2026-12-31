@@ -20,6 +20,7 @@ module.exports = async (req, res) => {
 
   const query = new URLSearchParams({
     part: 'snippet', type: 'video', maxResults: '3', safeSearch: 'strict',
+    videoEmbeddable: 'true', videoSyndicated: 'true', // only clips that can play inside the app
     q: `${TEAMS[team]} highlights`,
     publishedAfter: new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10) + 'T00:00:00Z',
   });
