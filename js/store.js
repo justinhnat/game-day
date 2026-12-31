@@ -22,6 +22,15 @@ export const prefs = {
     const rest = list.filter((t) => !(t.league === team.league && t.id === String(team.id)));
     write('teams', rest.length < list.length ? rest : [...list, { ...team, id: String(team.id) }]);
   },
+  // Rearranges the listed teams; any not listed (e.g. one that failed to load) keep their slot.
+  reorderTeams(keys) {
+    const list = prefs.teams();
+    const key = (t) => `${t.league}:${t.id}`;
+    const byKey = new Map(list.map((t) => [key(t), t]));
+    const moved = keys.map((k) => byKey.get(k)).filter(Boolean);
+    let i = 0;
+    write('teams', list.map((t) => (keys.includes(key(t)) ? moved[i++] : t)));
+  },
   leagues: () => read('leagues', ['nfl', 'nba', 'mlb', 'nhl', 'mls']),
   toggleLeague(lg) {
     const list = prefs.leagues();

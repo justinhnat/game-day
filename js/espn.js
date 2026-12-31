@@ -18,15 +18,16 @@ const pending = new Map(); // path -> promise, so two sections never fetch the s
 export const health = { staleSince: null };
 
 async function download(path) {
-  let error;
+  const failures = [];
   for (const host of HOSTS) {
+    const via = host.startsWith('http') ? 'direct' : 'fallback';
     try {
       const res = await fetch(host + path, { signal: AbortSignal.timeout(9000) });
       if (res.ok) return await res.json();
-      error = new Error(`ESPN answered ${res.status}`);
-    } catch (e) { error = e; }
+      failures.push(`${via}: ESPN answered ${res.status}`);
+    } catch (e) { failures.push(`${via}: ${e.name === 'TimeoutError' ? 'timed out' : e.message}`); }
   }
-  throw error;
+  throw new Error(failures.join('; '));
 }
 
 function get(path, ttl) {
@@ -81,6 +82,7 @@ export function normalizeGame(e, lg) {
     called: ['STATUS_POSTPONED', 'STATUS_CANCELED'].includes(status.type?.name),
     tv: [...new Set(tv)].join(', '),
     venue: c.venue?.fullName || '',
+    recap: (c.headlines || []).find((h) => h.type === 'Recap')?.shortLinkText || '',
     home: side('home'), away: side('away'),
   };
 }
@@ -88,17 +90,18 @@ const games = (json, lg) => (json.events || []).map((e) => normalizeGame(e, lg))
 
 export const ymd = (d) => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
 
-// days = 0 means today only.
+// days = 0 means today only; negative looks back.
 export async function scoreboard(lg, days = 0) {
   const from = new Date();
   const on = (offset) => ymd(new Date(from.getTime() + offset * 864e5));
   const load = async (dates) => games(await site(lg, `scoreboard?dates=${dates}&limit=200`, days ? 10 * MIN : 25e3), lg);
   if (!days) return load(on(0));
+  const first = Math.min(0, days);
   try {
-    return await load(`${on(0)}-${on(days)}`);
+    return await load(`${on(first)}-${on(Math.max(0, days))}`);
   } catch {
     // ESPN sometimes rejects date ranges (seen on soccer), so ask one day at a time.
-    const results = await Promise.allSettled(Array.from({ length: days + 1 }, (_, i) => load(on(i))));
+    const results = await Promise.allSettled(Array.from({ length: Math.abs(days) + 1 }, (_, i) => load(on(first + i))));
     if (results.every((r) => r.status === 'rejected')) throw results[0].reason;
     return results.flatMap((r) => (r.status === 'fulfilled' ? r.value : []));
   }
@@ -196,5 +199,14 @@ export async function gameDetail(lg, id) {
     })),
   })).filter((t) => t.games.length);
 
-  return { game, comparison, scoring, players, recent };
+  // ESPN's own recap only (teaser and link, not the full story). Previews are ignored.
+  const a = json.article;
+  const recap = game.state === 'post' && a?.type === 'Recap' && String(a.gameId) === String(id) && a.headline ? {
+    title: a.headline,
+    summary: (a.description || '').replace(/^[\s—–-]+/, ''),
+    url: a.links?.web?.href || '',
+    source: a.source || 'ESPN',
+  } : null;
+
+  return { game, comparison, scoring, players, recent, recap };
 }

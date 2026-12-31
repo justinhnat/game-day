@@ -1,9 +1,10 @@
 import { LEAGUES } from '../espn.js';
 import { prefs } from '../store.js';
+import { sortable } from '../reorder.js';
 import { highlights } from '../clips.js';
 import { talkingPoints } from '../talk.js';
 import { boards, favorites, headlines, gather, mine, byStart, dedupe } from '../data.js';
-import { esc, img, section, gameGrid, newsList, videoCard, empty, ad, statusText, icon } from '../ui.js';
+import { esc, img, section, gameGrid, newsList, videoCard, empty, ad, statusText, icon, dayLabel } from '../ui.js';
 
 // Today's boards for the leagues you follow, plus any favorite team playing today.
 const today = () => {
@@ -29,7 +30,7 @@ function verdict(league, record) {
 
 function seasonRow(t) {
   const [word, tone] = verdict(t.fav.league, t.record);
-  return `<a class="row" href="#/team/${t.fav.league}/${esc(t.teamId)}"><span>${esc(t.fav.name || t.short)}<small class="rec">${esc(t.record || 'No record listed')}</small></span><b class="verdict ${t.record ? tone : 'mid'}">${t.record ? word : '–'}</b></a>`;
+  return `<a class="row" data-team="${t.fav.league}:${esc(t.fav.id)}" href="#/team/${t.fav.league}/${esc(t.teamId)}"><span>${esc(t.fav.name || t.short)}<small class="rec">${esc(t.record || 'No record listed')}</small></span><b class="verdict ${t.record ? tone : 'mid'}">${t.record ? word : '–'}</b></a>`;
 }
 
 const SPORTS = { nfl: 'Football', nba: 'Basketball', mlb: 'Baseball', nhl: 'Hockey', mls: 'Soccer', epl: 'Soccer', cfb: 'College football', cbb: 'College basketball' };
@@ -42,8 +43,8 @@ function teamTile(t) {
   const home = g && g.home.id === t.teamId;
   const them = g && (home ? g.away : g.home);
   const line = !g ? 'No games listed' : `${home ? 'vs' : '@'} ${them.name} · ${g.state === 'post' ? `${g.detail} ${(home ? g.home : g.away).score}-${them.score}` : statusText(g)}`;
-  return `<a class="card tile glow ${p.live ? 'is-live' : ''}" style="--team:${t.color}" href="#/team/${t.fav.league}/${esc(t.teamId)}">
-    ${img(t.logo, 'logo mid')}<div><strong>${esc(t.short)}</strong> <em class="sport">${SPORTS[t.fav.league]}</em> <small>${esc(t.record)}</small><span class="${p.live ? 'live' : ''}">${esc(line)}</span></div></a>`;
+  return `<div class="sortable" data-sort="${t.fav.league}:${esc(t.fav.id)}"><a class="card tile glow ${p.live ? 'is-live' : ''}" style="--team:${t.color}" href="#/team/${t.fav.league}/${esc(t.teamId)}">
+    ${img(t.logo, 'logo mid')}<div><strong>${esc(t.short)}</strong> <em class="sport">${SPORTS[t.fav.league]}</em> <small>${esc(t.record)}</small><span class="${p.live ? 'live' : ''}">${esc(line)}</span></div></a><button type="button" class="grip" aria-label="Move ${esc(t.short)} ${SPORTS[t.fav.league]}: drag, or use arrow keys">⠿</button></div>`;
 }
 
 export default function home() {
@@ -51,6 +52,17 @@ export default function home() {
   const recent = prefs.recent();
   return {
     title: 'Home',
+    mounted() {
+      const box = document.querySelector('[data-slot=teams]');
+      sortable(box, (keys) => {
+        prefs.reorderTeams(keys);
+        box.lastHtml = null; // the next refresh redraws in the saved order
+        const season = document.querySelector('[data-slot=season]');
+        const rows = new Map([...season.querySelectorAll('[data-team]')].map((r) => [r.dataset.team, r]));
+        keys.forEach((k) => rows.has(k) && season.append(rows.get(k)));
+        season.lastHtml = null;
+      });
+    },
     html: `<nav class="shortcuts" aria-label="League shortcuts">${shortcuts.map(([k, l]) => `<a href="#/league/${k}">${l}</a>`).join('')}</nav>
       ${ad('banner')}
       <div class="layout"><div>
@@ -59,6 +71,7 @@ export default function home() {
         ${section('Live now', 'live', '', 'game', 2)}
         ${section("Today's upcoming games", 'today', '#/upcoming', 'game', 3)}
         ${section("Today's final scores", 'finals', '', 'game', 3)}
+        ${section('Game recaps', 'recaps', '', 'wide', 1)}
         ${ad('in-content')}
         ${section('Featured highlights', 'clips', '#/highlights', 'video', 3)}
         ${section('Top stories', 'news', '#/news', 'news', 4)}
@@ -90,6 +103,15 @@ export default function home() {
       },
       async finals() {
         return gameGrid((await today()).filter((g) => g.state === 'post').sort(mineFirst), 'No finished games yet today.');
+      },
+      async recaps() {
+        const leagues = dedupe([...prefs.leagues(), ...prefs.teams().map((t) => t.league)], (x) => x);
+        // A week back, so weekly teams still show. Your teams first, then newest.
+        const list = (await boards(leagues.length ? leagues : ['nfl', 'nba', 'mlb', 'nhl'], -6))
+          .filter((g) => g.state === 'post' && g.recap)
+          .sort((a, b) => mine(b) - mine(a) || b.date - a.date).slice(0, 6);
+        if (!list.length) return empty('No recaps from the past week.');
+        return `<div class="card panel">${list.map((g) => `<a class="row" href="#/game/${g.league}/${esc(g.id)}"><span>${esc(g.recap)}<small class="rec">${esc(`${g.away.abbr} ${g.away.score}, ${g.home.abbr} ${g.home.score} · ${dayLabel(g.date)} · ${LEAGUES[g.league].label}`)}</small></span></a>`).join('')}</div>`;
       },
       async clips() {
         const leagues = dedupe(prefs.teams().map((t) => t.league), (x) => x);

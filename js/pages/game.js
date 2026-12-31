@@ -1,6 +1,6 @@
 import { LEAGUES, gameDetail } from '../espn.js';
 import { prefs } from '../store.js';
-import { esc, img, empty, section, statusText, fmtDay, fmtTime } from '../ui.js';
+import { esc, safeUrl, img, empty, section, statusText, fmtDay, fmtTime } from '../ui.js';
 
 const NA = 'Not available for this game yet.';
 
@@ -15,6 +15,7 @@ export default function game(lg, id) {
     title: 'Game',
     html: `<a class="back" href="#/league/${lg}">← ${esc(LEAGUES[lg].label)}</a>
       <div data-slot="head"><div class="skel board"></div></div>
+      <div data-slot="recap"></div>
       ${section('Team comparison', 'compare', '', 'wide', 1)}
       ${section('Scoring summary', 'scoring', '', 'wide', 1)}
       ${section('Player stats', 'players', '', 'wide', 1)}
@@ -30,6 +31,14 @@ export default function game(lg, id) {
           <div class="matchup">${team(g.away)}<b class="big">${g.state === 'pre' ? 'vs' : `${esc(g.away.score)} – ${esc(g.home.score)}`}</b>${team(g.home)}</div>
           <p class="muted">${esc([g.state === 'pre' ? '' : `${fmtDay(g.date)} ${fmtTime(g.date)}`, g.venue, g.tv].filter(Boolean).join(' · '))}</p>
           ${lines ? `<div class="scroll"><table><thead><tr><th></th>${Array.from({ length: lines }, (_, i) => `<th>${i + 1}</th>`).join('')}<th>T</th></tr></thead><tbody>${[g.away, g.home].map((t) => `<tr><th>${esc(t.abbr || t.name)}</th>${Array.from({ length: lines }, (_, i) => `<td>${esc(t.lines[i] ?? '')}</td>`).join('')}<td><b>${esc(t.score)}</b></td></tr>`).join('')}</tbody></table></div>` : ''}</div>`;
+      },
+      async recap() {
+        const { game: g, recap } = await data();
+        if (g.state !== 'post' || g.called) return '';
+        if (!recap) return `<section class="block">${empty('ESPN has no recap for this game yet.')}</section>`;
+        return `<section class="block"><div class="card panel"><small class="muted">Recap · ${esc(recap.source)}</small><h2>${esc(recap.title)}</h2>
+          ${recap.summary ? `<p>${esc(recap.summary)}</p>` : ''}
+          ${recap.url ? `<a href="${safeUrl(recap.url)}" target="_blank" rel="noopener">Read the full recap on ESPN</a>` : ''}</div></section>`;
       },
       async compare() {
         const { game: g, comparison } = await data();

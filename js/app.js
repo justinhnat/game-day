@@ -22,13 +22,15 @@ async function fill(name, quiet = false) {
   const mine = token;
   const el = () => view.querySelector(`[data-slot="${name}"]`);
   let html;
-  try { html = await page.sections[name](); } catch {
+  try { html = await page.sections[name](); } catch (e) {
     if (quiet) return;
-    html = failed("Couldn't reach the data source.");
+    console.error(name, e);
+    html = failed(`Couldn't reach the data source. (${e?.message || e})`);
   }
   const target = el();
   if (mine !== token || !target || target.lastHtml === html) return;
   if (quiet && target.querySelector('iframe')) return; // never interrupt a playing video
+  if (quiet && target.querySelector('.dragging')) return; // or a drag in progress
   const open = new Map([...target.querySelectorAll('details[data-key]')].map((d) => [d.dataset.key, d.open]));
   target.innerHTML = html;
   target.lastHtml = html;

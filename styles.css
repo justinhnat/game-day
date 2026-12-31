@@ -126,3 +126,10 @@ animation:flow 3s linear infinite}
 .verdict.up{color:var(--good)}.verdict.mid{color:var(--muted)}.verdict.down{color:var(--live)}
 
 .tile .sport{font-style:normal;font-size:11px;font-weight:600;color:var(--accent-text);border:1px solid var(--line);border-radius:99px;padding:1px 7px;margin-left:4px;white-space:nowrap}
+
+/* Drag to reorder "My teams" */
+.sortable{position:relative;display:grid}
+.sortable .tile{padding-right:44px}
+.grip{position:absolute;top:50%;right:6px;translate:0 -50%;width:34px;height:44px;border:0;background:none;color:var(--muted);font-size:20px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.sortable.dragging{opacity:.65;scale:1.03;z-index:2}
+.sortable.dragging .grip{cursor:grabbing}
